@@ -80,6 +80,11 @@ export function useLessonEditor({
     };
 
     const editor = useDocumentResourceEditor({
+        resettable: {
+            unit_id: selectedUnit,
+            deck_id: selectedDeck,
+            dialog_id: selectedDialog,
+        },
         initialForm: {
             group: 'main',
             unit_id: null,

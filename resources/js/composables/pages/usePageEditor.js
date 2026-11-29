@@ -1,12 +1,12 @@
-import {ref} from "vue";
-import {usePageLoader} from "./usePageLoader.js";
-import {getDocumentPreset} from "../../components/Blocks/documentPresets.js";
-import {useDocumentResourceEditor} from "../documents/useDocumentResourceEditor.js";
-import {useRouter} from "vue-router";
+import {ref} from 'vue';
+import {usePageLoader} from './usePageLoader.js';
+import {getDocumentPreset} from '../../components/Blocks/documentPresets.js';
+import {useDocumentResourceEditor} from '../documents/useDocumentResourceEditor.js';
+import {useRouter} from 'vue-router';
 
 export function usePageEditor({
-                              pageId = null,
-                          } = {}) {
+                                  pageId = null,
+                              } = {}) {
     const router = useRouter();
     const documentPreset = getDocumentPreset('wiki');
     const pageLoader = usePageLoader();
@@ -17,7 +17,11 @@ export function usePageEditor({
         selectedParent.value = page;
     };
 
-    const populateForm = (model = null, {form, defaults, clearErrors}) => {
+    const populateForm = (model = null, {
+        form,
+        defaults,
+        clearErrors,
+    }) => {
         pageLoader.setPage(model);
 
         selectedParent.value = model?.parent ?? null;
@@ -40,11 +44,12 @@ export function usePageEditor({
 
         router.replace({
             name: 'wiki.edit',
-            params: {page: page.id},
+            params: { page: page.id },
         });
     };
 
     const editor = useDocumentResourceEditor({
+        resettable: { parent_id: selectedParent },
         initialForm: {
             slug: '',
             title: '',
@@ -66,7 +71,7 @@ export function usePageEditor({
         beforeReload: () => {
             selectedParent.value = null;
         },
-        beforeSave: ({publish}, {form}) => {
+        beforeSave: ({ publish }, { form }) => {
             const previousStatus = form.status;
 
             form.status = publish ? 'published' : 'draft';
@@ -80,7 +85,7 @@ export function usePageEditor({
             redirectToEditRoute(savedModel);
         },
         onDeleteSuccess: () => {
-            router.push({name: 'wiki.index'});
+            router.push({ name: 'wiki.index' });
         },
     });
 
