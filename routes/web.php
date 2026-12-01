@@ -275,7 +275,7 @@ Route::prefix('/api')->group(function () {
 
         Route::prefix('/deck-master')->controller(DeckMasterController::class)->group(function () {
             Route::get('/decks', 'getDecks');
-            Route::get('/decks/{deck}/cards', 'getCards');
+            Route::get('/decks/{deck}/term-dependencies', 'loadTermDependencies');
             Route::post('/decks/{deck}/quiz', 'getQuiz');
         });
 

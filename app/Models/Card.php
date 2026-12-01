@@ -296,12 +296,13 @@ class Card extends Model
         return $query;
     }
 
-//    todo: use #[Scope]; these should all be protected to work! see User model
-    public function scopeForUser(Builder $query, int $userId): Builder
+    #[Scope]
+    protected function forUser(Builder $query, int $userId): Builder
     {
         return $query->where('user_id', $userId);
     }
 
+//    todo: shouldn't these all be protected to work? why do they work as-is? see User model
     #[Scope]
     public function forReviewOptions(Builder $query, ReviewOptions $options, User $user): Builder
     {

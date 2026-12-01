@@ -29,7 +29,6 @@ class SpeakerResource extends JsonResource
                 'name_en' => $this->location->name_en,
             ],
             'fluency' => $this->fluency,
-            'fluency_alias' => $this->fluency_alias,
             'gender' => $this->gender,
             'audios' => AudioResource::collection($this->whenLoaded('audios')),
             'audios_count' => $this->whenCounted('audios'),
