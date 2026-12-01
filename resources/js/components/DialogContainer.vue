@@ -3,10 +3,11 @@ import {useDialog} from '../composables/dialogs/useDialog.js';
 import SentenceItem from './SentenceItem.vue';
 import DialogActions from './Actions/DialogActions.vue';
 import AppTip from './AppTip.vue';
-import {ref} from 'vue';
+import {computed, ref} from 'vue';
 import ToggleSingle from './ToggleSingle.vue';
 import LessonStatus from './LessonStatus.vue';
 import ZatuneLoading from '../Shared/ZatuneLoading.vue';
+import {useHashScroll} from '../composables/useHashScroll.js';
 
 const props = defineProps({
     model: {
@@ -24,6 +25,8 @@ const {
     isLoading,
     isLoadingTerms,
 } = useDialog(props);
+
+useHashScroll(computed(() => !isLoading.value && !isLoadingTerms.value), 'dialogs.show');
 </script>
 
 <template>

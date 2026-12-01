@@ -1510,6 +1510,7 @@
             "auto-queue-error": "Failed to automatically queue Pronunciations.",
             "deck-queue-success": "Added {count} Pronunciations to the Queue from the Deck!",
             "deck-queue-error": "Failed to queue Pronunciations from the Deck.",
+            "queue-limit-reached": "You've reached the Queue limit. Some items could not be added.",
             "discard-record-confirm": "Are you sure you want to discard this recording?",
             "upload-records-confirm": "Are you sure you want to upload all of your recordings?",
             "stashed-recordings-confirm": "Some of your stashed recordings have not been uploaded yet! You can check your uploaded recordings in the Check step & return to the Record step to continue, but if you exit the SoundBooth without uploading your stashed recordings, they will be deleted.",

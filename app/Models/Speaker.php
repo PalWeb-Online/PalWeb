@@ -16,20 +16,6 @@ class Speaker extends Model
 
     protected $guarded = [];
 
-//    todo: this is probably unnecessary now since the strings are localized in the frontend
-    protected static $fluencyLevels = [
-        1 => 'Beginner',
-        2 => 'Intermediate',
-        3 => 'Advanced',
-        4 => 'Fluent',
-        5 => 'Native',
-    ];
-
-    public function getFluencyAliasAttribute(): string
-    {
-        return self::$fluencyLevels[$this->fluency] ?? 'Unknown';
-    }
-
     public function user(): belongsTo
     {
         return $this->belongsTo(User::class);

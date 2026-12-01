@@ -24,7 +24,6 @@ const {
     <div id="app-body">
         <LoadingSpinner v-if="loading"/>
         <div v-else class="app-body-section">
-<!--            todo: occasional flash when switching pages-->
             <PaginationPage :is-loading="isLoadingPaginator">
                 <DialogItem v-for="dialog in dialogs.data" :key="dialog.id" :model="dialog"/>
             </PaginationPage>

@@ -4,17 +4,14 @@ namespace App\Http\Controllers\Workbench;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DeckResource;
-use App\Http\Resources\TermResource;
 use App\Models\Deck;
 use App\Services\QuizService;
-use App\Services\TermService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class DeckMasterController extends Controller
 {
     public function __construct(
-        protected TermService $termService,
         private readonly QuizService $quizService
     ) {
     }
@@ -55,21 +52,18 @@ class DeckMasterController extends Controller
         ]);
     }
 
-    public function getCards(Deck $deck): JsonResponse
+    public function loadTermDependencies(Deck $deck): JsonResponse
     {
-//        todo: the only data that is not already loaded is Inflections
-        $deck->load([
-            'terms' => fn ($q) => $q
-                ->whereNotNull('deck_term.gloss_id')
-                ->withItemData()
-                ->withUserCard()
-                ->with('inflections'),
-        ]);
-
-        $this->termService->hydratePronunciations($deck->terms);
+        $terms = $deck->terms()
+            ->whereNotNull('deck_term.gloss_id')
+            ->with('inflections')
+            ->get(['terms.id']);
 
         return response()->json([
-            'terms' => TermResource::collection($deck->terms),
+            'terms' => $terms->map(fn ($term) => [
+                'id' => $term->id,
+                'inflections' => $term->inflections,
+            ]),
         ]);
     }
 }

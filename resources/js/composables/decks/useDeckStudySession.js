@@ -36,8 +36,13 @@ export function createDeckStudySession() {
             window.scrollTo({top: 0, behavior: 'smooth'});
         });
 
-        const response = await axios.get(`/api/deck-master/decks/${data.deck.id}/cards`);
-        data.terms = response.data.terms;
+        const response = await axios.get(`/api/deck-master/decks/${data.deck.id}/term-dependencies`);
+        const inflectionsByTermId = new Map(response.data.terms.map(({id, inflections}) => [id, inflections]));
+
+        data.terms = data.deck.terms;
+        data.terms.forEach(term => {
+            term.inflections = inflectionsByTermId.get(term.id) ?? [];
+        });
 
         data.isLoading = false;
     };

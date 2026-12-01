@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia';
-import {onMounted, reactive, ref} from 'vue';
+import {reactive, ref} from 'vue';
 import {disableWebPush, enableWebPush} from "../push.js";
 
 export const useNotificationStore = defineStore('NotificationStore', () => {

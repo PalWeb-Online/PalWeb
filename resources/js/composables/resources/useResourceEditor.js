@@ -7,6 +7,7 @@ import {apiUrl, pathSegment} from "../../utils/apiUrl.js";
 
 export function useResourceEditor({
                                       initialForm,
+                                      resettable = {},
                                       populateForm,
                                       extractSavedModel,
                                       extractSavedIdentifier = (model) => model?.id ?? null,
@@ -80,7 +81,7 @@ export function useResourceEditor({
         setErrors,
         clearErrors,
         setRecentlySuccessful,
-    } = useForm(initialForm);
+    } = useForm(initialForm, resettable);
 
     const hasIdentifier = (identifier) => {
         return identifier !== null && identifier !== undefined && identifier !== '';
