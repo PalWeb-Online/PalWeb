@@ -72,16 +72,15 @@ class SoundBoothController extends Controller
             ])->findOrFail($deckId);
 
             $pronunciationsToQueue = [];
+            $notifications = [];
 
             foreach ($deck->terms as $term) {
                 foreach ($term->pronunciations as $pronunciation) {
                     if (count($queued) + count($pronunciationsToQueue) >= 100) {
-//                        todo: change notification delivery
-                        session()->flash('notification',
-                            [
-                                'type' => 'success',
-                                'message' => 'You\'ve reached the Queue max. Some items could not be added.'
-                            ]);
+                        $notifications[] = [
+                            'type' => 'warning',
+                            'key' => 'sound-booth.notifications.queue-limit-reached',
+                        ];
                         break 2;
                     }
 
@@ -100,6 +99,7 @@ class SoundBoothController extends Controller
             }
 
             return response()->json([
+                'notifications' => $notifications,
                 'items' => PronunciationResource::collection($pronunciationsToQueue),
             ]);
 

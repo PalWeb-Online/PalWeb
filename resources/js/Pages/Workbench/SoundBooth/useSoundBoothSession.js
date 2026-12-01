@@ -1,15 +1,15 @@
 import {computed, inject, provide, reactive, ref, watch} from 'vue';
-import {useNotificationStore} from "../../../stores/NotificationStore.js";
-import {useI18n} from "vue-i18n";
-import Record from "../../../utils/Record.js";
-import RequestQueue from "../../../utils/RequestQueue.js";
-import LinguaRecorder from "../../../utils/LinguaRecorder.js";
+import {useI18n} from 'vue-i18n';
+import Record from '../../../utils/Record.js';
+import RequestQueue from '../../../utils/RequestQueue.js';
+import LinguaRecorder from '../../../utils/LinguaRecorder.js';
+import {useNotifier} from '../../../composables/useNotifier.js';
 
-const soundBoothSessionKey = Symbol("SoundBoothSession");
+const soundBoothSessionKey = Symbol('SoundBoothSession');
 
 export function createSoundBoothSession() {
-    const {t} = useI18n();
-    const NotificationStore = useNotificationStore();
+    const { t } = useI18n();
+    const Notifier = useNotifier();
 
     const state = reactive({
         step: 'speaker',
@@ -79,7 +79,7 @@ export function createSoundBoothSession() {
         if (recorder.value) {
             recorder.value.setConfig(newParams);
         }
-    }, {deep: true});
+    }, { deep: true });
 
     const requestQueue = new RequestQueue();
 
@@ -156,35 +156,40 @@ export function createSoundBoothSession() {
 
     const fetchAutoItems = async () => {
         try {
-            const {data} = await axios.post('/api/sound-booth/get-auto-items', {
+            const { data } = await axios.post('/api/sound-booth/get-auto-items', {
                 speaker_id: speaker.id,
                 dialect_id: speaker.dialect.id,
                 queuedItems: queue,
             });
 
             queue.push(...data.items);
-            NotificationStore.addNotification(t('sound-booth.notifications.auto-queue-success', {count: data.items.length}));
+            Notifier.notify({ key: 'sound-booth.notifications.auto-queue-success', params: { count: data.items.length } });
 
         } catch (e) {
             console.error(t('sound-booth.notifications.auto-queue-error'), e);
-            NotificationStore.addNotification(t('sound-booth.notifications.auto-queue-error'));
+            Notifier.notify({ key: 'sound-booth.notifications.auto-queue-error' });
         }
     };
 
     const fetchDeckItems = async (id) => {
         try {
-            const {data} = await axios.post(`/api/sound-booth/get-deck-items/${id}`, {
+            const { data } = await axios.post(`/api/sound-booth/get-deck-items/${id}`, {
                 speaker_id: speaker.id,
                 dialect_id: speaker.dialect.id,
                 queuedItems: queue,
             });
 
             queue.push(...data.items);
-            NotificationStore.addNotification(t('sound-booth.notifications.deck-queue-success', {count: data.items.length}));
+
+            data.notifications?.forEach((n) => {
+                Notifier.notify({ key: n.key, type: n.type });
+            });
+
+            Notifier.notify({ key: 'sound-booth.notifications.deck-queue-success', params: { count: data.items.length } });
 
         } catch (e) {
             console.error(t('sound-booth.notifications.deck-queue-error'), e);
-            NotificationStore.addNotification(t('sound-booth.notifications.deck-queue-error'));
+            Notifier.notify({ key: 'sound-booth.notifications.deck-queue-error' });
         }
     };
 
@@ -506,14 +511,14 @@ export function createSoundBoothSession() {
             state.isUploading = true;
 
             const stashedIds = Object.keys(recordings.status).filter(
-                (id) => recordings.status[id] === 'stashed'
+                (id) => recordings.status[id] === 'stashed',
             );
 
             for (const id of stashedIds) {
                 await requestQueue.push(async () => {
                     try {
                         const itemIndex = queue.findIndex(
-                            (p) => p.id === Number(id)
+                            (p) => p.id === Number(id),
                         );
 
                         if (itemIndex !== -1) {
@@ -573,7 +578,7 @@ export function createSoundBoothSession() {
             nextStep: null,
             canMoveBack: () => true,
             canMoveNext: () => false,
-        }
+        },
     };
 
     const hasPendingRequests = computed(() => {
@@ -663,7 +668,7 @@ export function useSoundBoothSession() {
     const session = inject(soundBoothSessionKey);
 
     if (!session) {
-        throw new Error("useSoundBoothSession must be used inside a SoundBooth page provider.");
+        throw new Error('useSoundBoothSession must be used inside a SoundBooth page provider.');
     }
 
     return session;
