@@ -50,6 +50,9 @@ class UnitController extends Controller
 
     public function store(UpsertUnitRequest $request): JsonResponse
     {
+//        while a page for creating a new Unit (/office/lesson-planner/unit) exists, it isn't reached directly;
+//        new Units are currently not created here, but via the Course editing page
+
         $unit = DB::transaction(function () use ($request) {
             $unit = Unit::create([
                 'position' => $request->position ?? Unit::count() + 1,
@@ -57,15 +60,17 @@ class UnitController extends Controller
                 'published' => $request->published,
             ]);
 
-//            todo: I don't think this ever happens, because the Unit is created first before adding Lessons
-//            foreach ($request->lessons as $lessonData) {
-//                Lesson::updateOrCreate(['id' => $lessonData['id']], [
-//                    'unit_id' => $unit->id,
-//                    'global_position' => Str::uuid(),
-//                    'title' => $lessonData['title'],
-//                ]);
-//            }
-//            $unit->refresh();
+//            as a result, I don't think this ever happens, because the Unit
+//            is always created first before adding Lessons
+
+            foreach ($request->lessons as $lessonData) {
+                Lesson::updateOrCreate(['id' => $lessonData['id']], [
+                    'unit_id' => $unit->id,
+                    'global_position' => Str::uuid(),
+                    'title' => $lessonData['title'],
+                ]);
+            }
+            $unit->refresh();
 
             LessonService::reorderUnitLessons($unit);
 

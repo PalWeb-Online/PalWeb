@@ -137,17 +137,56 @@ const etymology = computed(() => {
 
     data.origin = `<span style="text-transform: capitalize">${term.etymology.type}</span>${term.etymology.source ? ` <span style="font-style: italic">${term.etymology.source}</span>` : ''}. `;
 
-    data.singPatterns = term.patterns
-        .filter(pattern => pattern.type === 'singular')
-        .map(pattern =>
-            `In the ${pattern.form ? `<b>Form ${pattern.form}</b>` : ''} <b ${pattern.form ? `style="text-transform: uppercase"` : ''}>${pattern.pattern}</b> pattern. `,
-        ).join('');
+    const singPatterns = term.patterns.filter(pattern => pattern.type === 'singular');
+    data.singPatterns = [];
 
-    data.plurPatterns = term.patterns
-        .filter(pattern => pattern.type === 'plural')
-        .map(pattern =>
-            `Has a <b>${pattern.pattern}</b> ${['-īn', '-āt'].includes(pattern.pattern) ? 'sound' : 'broken'} plural. `,
-        ).join('');
+    if (singPatterns.length > 0) {
+        data.singPatterns.push({
+            type: 'text',
+            value: 'In the ',
+        });
+        singPatterns.forEach((pattern) => {
+            const formattedPattern = pattern.form ? pattern.pattern.toUpperCase() : pattern.pattern;
+
+            data.singPatterns.push({
+                type: 'link',
+                label: (pattern.form ? `Form ${pattern.form} ` : '') + formattedPattern,
+                hash: pattern.form ? '#derived-terms' : '#singular-patterns',
+            });
+        });
+        data.singPatterns.push({
+            type: 'text',
+            value: ' pattern. ',
+        });
+    }
+
+    const plurPatterns = term.patterns.filter(pattern => pattern.type === 'plural');
+    data.plurPatterns = [];
+
+    if (plurPatterns.length > 0) {
+        data.plurPatterns.push({
+            type: 'text',
+            value: 'Has a ',
+        });
+        plurPatterns.forEach((pattern, index) => {
+            data.plurPatterns.push({
+                type: 'link',
+                label: pattern.pattern,
+            });
+            data.plurPatterns.push({
+                type: 'text',
+                value: ['-īn', '-āt'].includes(pattern.pattern) ? ' sound' : ' broken',
+            });
+            data.plurPatterns.push({
+                type: 'text',
+                value: index < plurPatterns.length - 1 ? ', ' : '',
+            });
+        });
+        data.plurPatterns.push({
+            type: 'text',
+            value: ' plural. ',
+        });
+    }
 
     const components = term.relatives.filter(relative => relative.type === 'component') ?? [];
     data.components = [];
@@ -327,7 +366,6 @@ const etymology = computed(() => {
             </div>
             <div class="term-etymology">
                 <div class="term-data">
-                    <!-- todo: link to Wiki page with info on Patterns -->
                     <span v-html="etymology.origin"></span>
 
                     <span v-for="(token, index) in etymology.source" :key="index">
@@ -338,8 +376,21 @@ const etymology = computed(() => {
                             </RouterLink>
                         </span>
 
-                    <span v-html="etymology.singPatterns"></span>
-                    <span v-html="etymology.plurPatterns"></span>
+                    <span v-for="(token, index) in etymology.singPatterns" :key="index">
+                            <span v-if="token.type === 'text'" v-html="token.value"></span>
+                            <RouterLink v-else-if="token.type === 'link'"
+                                        :to="{ name: 'wiki.show', params: { slug: 'patterns' }, hash: token.hash }">
+                              {{ token.label }}
+                            </RouterLink>
+                    </span>
+
+                    <span v-for="(token, index) in etymology.plurPatterns" :key="index">
+                            <span v-if="token.type === 'text'" v-html="token.value"></span>
+                            <RouterLink v-else-if="token.type === 'link'"
+                                        :to="{ name: 'wiki.show', params: { slug: 'patterns' }, hash: '#plural-patterns' }">
+                              {{ token.label }}
+                            </RouterLink>
+                    </span>
 
                     <span v-for="(token, index) in etymology.components" :key="index">
                             <span v-if="token.type === 'text'" v-html="token.value"></span>

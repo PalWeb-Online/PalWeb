@@ -57,8 +57,10 @@ class LessonController extends Controller
 
     public function store(UpsertLessonRequest $request): JsonResponse
     {
-//        todo: this method is hit if & only if the Lesson is created via the `lesson-planner.unit-lesson` route;
-//         if it's created in the `lesson-planner.unit` route, the UnitController store() method is hit.
+//        this method is hit if & only if the Lesson is created via the `lesson-planner.unit-lesson` route; if it's
+//        created in the `lesson-planner.unit` route, the UnitController store()/update() method is hit, though note
+//        that UnitController::store() is itself not currently used, as Units are created in the Course editor.
+
         $lesson = DB::transaction(function () use ($request) {
             $unit = $request->unit_id ? Unit::find($request->unit_id) : null;
 
@@ -72,12 +74,12 @@ class LessonController extends Controller
             if ($unit) {
                 LessonService::reorderUnitLessons($unit);
 
-//            todo: we haven't yet created a way to create a standalone Lesson
-//        } else {
-//            $lesson->update([
-//                'unit_position' => null,
-//                'global_position' => 'ex'.$lesson->id
-//            ]);
+//                we haven't yet created a way to create a standalone Lesson
+            } else {
+                $lesson->update([
+                    'unit_position' => null,
+                    'global_position' => 'ex'.$lesson->id
+                ]);
             }
 
             return $lesson;
