@@ -8,6 +8,7 @@ import {getHeadingAnchorId} from '../../components/Blocks/headingAnchors.js';
 import PageContents from './UI/PageContents.vue';
 import DocumentBlocksRenderer from '../../components/Blocks/Renderers/DocumentBlocksRenderer.vue';
 import {usePageViewer} from '../../composables/pages/usePageViewer.js';
+import {useHashScroll} from '../../composables/useHashScroll.js';
 
 const props = defineProps({
     pageSlug: {
@@ -18,6 +19,7 @@ const props = defineProps({
 
 const UserStore = useUserStore();
 const navOpen = ref(false);
+const isPageContentReady = ref(false);
 
 const {
     page,
@@ -29,6 +31,18 @@ const {
     loadPage,
     reloadPage,
 } = usePageViewer();
+
+useHashScroll(isPageContentReady, 'wiki.show');
+
+const loadWikiPage = async (slug, load) => {
+    isPageContentReady.value = false;
+
+    try {
+        await load(slug);
+    } finally {
+        isPageContentReady.value = true;
+    }
+};
 
 const headingLevelNumber = (level) => {
     return {
@@ -86,12 +100,12 @@ onMounted(async () => {
     // todo: is the Wiki tree blocking render? what about loading the page?
     await Promise.all([
         fetchWikiTree(),
-        loadPage(props.pageSlug),
+        loadWikiPage(props.pageSlug, loadPage),
     ]);
 });
 
-watch(() => props.pageSlug, async () => {
-    await reloadPage(props.pageSlug);
+watch(() => props.pageSlug, async (slug) => {
+    await loadWikiPage(slug, reloadPage);
 });
 </script>
 
