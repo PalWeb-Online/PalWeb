@@ -23,7 +23,7 @@ md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
 
     if (href?.startsWith('wiki:')) {
         const slug = href.replace('wiki:', '');
-        tokens[idx].attrSet('href', router.resolve({name:'wiki.show', params: {slug: slug}}));
+        tokens[idx].attrSet('href', router.resolve({name:'wiki.show', params: {slug: slug}}).href);
         tokens[idx].attrSet('data-internal', 'true');
 
     } else if (href?.startsWith('http')) {

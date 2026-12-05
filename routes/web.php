@@ -72,6 +72,7 @@ Route::prefix('/api')->group(function () {
     Route::get('/decks/search', [DeckController::class, 'search']);
     Route::get('/dialogs/search', [DialogController::class, 'search']);
     Route::get('/units/search', [UnitController::class, 'search']);
+    Route::get('/wiki/search', [PageController::class, 'search']);
 
     Route::get('/pronunciations/{pronunciation}/audios', function (Pronunciation $pronunciation) {
         return AudioResource::collection($pronunciation->audios);
@@ -104,7 +105,6 @@ Route::prefix('/api')->group(function () {
 
         Route::middleware(['auth', 'verified', 'admin'])->group(function () {
             Route::post('/', 'store');
-            Route::get('/search', 'search');
             Route::get('/{page}/edit', 'edit')->whereNumber('page');
             Route::patch('/{page}', 'update');
             Route::delete('/{page}', 'destroy');
