@@ -159,7 +159,7 @@ watch(() => props.pageSlug, async (slug) => {
             </div>
             <div v-else-if="page" class="wiki-blocks-wrapper">
                 <AppTip v-if="page.status === 'draft'">
-                    {{ $t('components.page.is-draft') }}}
+                    {{ $t('components.page.is-draft') }}
                 </AppTip>
 
                 <div class="featured-title l" style="z-index: 1">{{ page.title }}</div>
