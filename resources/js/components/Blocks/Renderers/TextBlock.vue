@@ -22,8 +22,18 @@ md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
     const href = tokens[idx].attrGet('href');
 
     if (href?.startsWith('wiki:')) {
-        const slug = href.replace('wiki:', '');
-        tokens[idx].attrSet('href', router.resolve({name:'wiki.show', params: {slug: slug}}).href);
+        const target = href.slice('wiki:'.length);
+        const hashIndex = target.indexOf('#');
+        const slug = hashIndex === -1 ? target : target.slice(0, hashIndex);
+        let hash = hashIndex === -1 ? undefined : target.slice(hashIndex);
+
+        if (hash) {
+            try {
+                hash = decodeURIComponent(hash);
+            } catch {}
+        }
+
+        tokens[idx].attrSet('href', router.resolve({name: 'wiki.show', params: {slug}, hash: hash}).href);
         tokens[idx].attrSet('data-internal', 'true');
 
     } else if (href?.startsWith('http')) {
